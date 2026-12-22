@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marge chantier · Pyrealys</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0%,#30271e,transparent 58%),#101212;color:#fffaf0;font:17px/1.5 system-ui}main{max-width:760px;margin:auto;padding:6vh 5vw}header,section{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}a,strong,output{color:#ffcb86}a{text-underline-offset:5px}h1{font-size:clamp(34px,6vw,56px);line-height:1.04;letter-spacing:-.05em}p,small{color:#cdc6bc}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:18px}input,button{font:inherit;padding:12px;border:1px solid #625748;border-radius:12px;color:inherit;background:#1e1f1f}input{width:100%;margin-top:5px}button{cursor:pointer}section{margin:24px 0;padding:22px;background:#28231d;border:1px solid #866844;border-radius:20px}output{display:block;font-size:clamp(22px,4vw,36px);font-weight:700}button:hover,:focus-visible{outline:2px solid #ffcb86}
+</style></head>
+<body><main><header><strong>PYREALYS</strong><a href="https://www.pyrealys.fr/">Découvrir nos services ↗</a></header>
+<h1>Et si le chantier prenait un jour de plus ?</h1>
+<p>Modifiez les heures de pose pour voir ce qu’il reste sur votre devis. Les montants de départ sont fictifs.</p>
+<form id="budget">
+<label>Devis HT (€)<input type="number" min="0.01" step="0.01" required value="4850"></label>
+<label>Fournitures HT (€)<input type="number" min="0" step="0.01" required value="1800"></label>
+<label>Heures de pose<input type="number" min="0" step="any" required value="40"></label>
+<label>Coût horaire (€)<input type="number" min="0" step="0.01" required value="42"></label>
+</form>
+<section><div>Marge estimée<output></output></div><button id="add">+ 8 heures</button></section>
+<button type="reset" form="budget">Reprendre l’exemple</button>
+<p><small>Pourcentage du devis HT après déduction des fournitures et des heures saisies. Les autres charges et impôts restent à déduire. Aucun montant n’est enregistré.</small></p></main>
+<script>
+const form=document.querySelector('form'),fields=[...form.elements],result=document.querySelector('output')
+function update(){
+ const [price,materials,hours,rate]=fields.map(field=>field.valueAsNumber)
+ const margin=price-materials-hours*rate
+ result.textContent=form.checkValidity()&&Number.isFinite(margin)&&Number.isFinite(margin/price)
+ ? margin.toLocaleString('fr-FR',{style:'currency',currency:'EUR'})+' · '+(margin/price).toLocaleString('fr-FR',{style:'percent',maximumFractionDigits:1})
+ :'Vérifiez les montants'
+}
+form.oninput=update
+form.onreset=()=>setTimeout(update,0)
+document.querySelector('#add').onclick=()=>{if(form.reportValidity()){fields[2].valueAsNumber+=8;update()}}
+update()
+</script></body></html>
